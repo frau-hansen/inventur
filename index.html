@@ -143,7 +143,7 @@
 
 <script>
   /* ── Einstellung: Web-App-URL des Google Scripts „Jahresabschluss“ (endet auf /exec) ── */
-  const APP_VERSION = '1.0 · 23.12.2026';
+  const APP_VERSION = '1.1 · 23.12.2026';
   const API_URL = 'https://script.google.com/macros/s/AKfycbzonbi9YVXK-7PisIaO0Cu55CN4BmFly3rjRp3IN3MfHGprYPbrOB4GDW3smy6Cuo6N9Q/exec';
 
   const $ = id => document.getElementById(id);
@@ -212,8 +212,10 @@
   const fmtWert = w => w ? esc(w) : '–';
   function zelle(z) {
     if (!z) return '<span style="color:#aaa">–</span>';
-    return esc(z.stueck) + ' St<small>' + fmtWert(z.wert) + '</small><small>' + esc(z.zeit) + (z.wer ? ' · ' + esc(String(z.wer).replace(/^App: /, '')) : '') + '</small>' +
-      (z.warn && z.warn !== '–' ? '<small style="color:#d23a3a">⚠ ' + esc(z.warn) + '</small>' : '');
+    const zeit = String(z.zeit || '').replace(/^(\d\d\.\d\d\.)\d{4} (\d\d:\d\d).*$/, '$1 $2');   // 04.01. 08:02
+    const warn = z.warn && z.warn !== '–' ? String(z.warn).replace(/(-?\d+) Zeilen mit Negativbestand.*?(;|$)/, '$1 Negativzeilen$2') : '';
+    return esc(z.stueck) + ' St<small>' + fmtWert(z.wert) + '</small><small>' + esc(zeit) + '</small>' + (z.wer ? '<small>' + esc(String(z.wer).replace(/^App: /, '')) + '</small>' : '') +
+      (warn ? '<small style="color:#d23a3a">⚠ ' + esc(warn) + '</small>' : '');
   }
   function render(st, ergebnis) {
     ST = st; showVersion(st.version);
